@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutus Rentals - Find Your Home</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Swiper.js for Featured Slider -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+    <!-- Leaflet.js for Map View -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+    <!-- Chart.js for Rent Comparison -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo" onclick="showPage('home')">
+                    <div class="logo-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="logo-title">Kutus Rentals</h1>
+                        <p class="logo-subtitle">Find your home</p>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <a href="#" onclick="showPage('home')" class="nav-link">Browse Homes</a>
+                    <a href="#" onclick="showPage('savedListings')" class="nav-link">Saved <span class="badge" id="savedCount" style="display:none;">0</span></a>
+                    <a href="#" onclick="showPage('map')" class="nav-link">Map View</a>
+                    <button id="authBtn" class="btn-auth" onclick="showPage('login')">Sign In</button>
+                    <button id="listPropertyBtn" class="btn-primary" onclick="showPage('addListing')" style="display:none;">List Your Property</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Home Page -->
+    <div id="homePage" class="page active">
+        <section class="hero">
+            <div class="container">
+                <h2 class="hero-title">Find Your Perfect Home in <span class="text-orange">Kutus</span></h2>
+                <p class="hero-subtitle">Browse affordable rental houses in Kutus Town, Kirinyaga County. Connect directly with landlords - no agents, no fees.</p>
+                <button class="btn-primary btn-hero" onclick="checkAuthAndList()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    </svg>
+                    List Your Property
+                </button>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="statsListings">0</div>
+                        <div class="stat-label">Listings</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">11+</div>
+                        <div class="stat-label">Areas</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">Free</div>
+                        <div class="stat-label">To Browse</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="container">
+                <div class="search-card">
+                    <div class="search-filters">
+                        <select id="filterLocation" class="filter-select">
+                            <option value="">Location</option>
+                        </select>
+                        <select id="filterPrice" class="filter-select">
+                            <option value="">Price Range</option>
+                            <option value="0-5000">Below KES 5,000</option>
+                            <option value="5000-10000">KES 5,000 - 10,000</option>
+                            <option value="10000-15000">KES 10,000 - 15,000</option>
+                            <option value="15000-999999">Above KES 15,000</option>
+                        </select>
+                        <select id="filterRooms" class="filter-select">
+                            <option value="">Rooms</option>
+                            <option value="1">1 Room</option>
+                            <option value="2">2 Rooms</option>
+                            <option value="3">3 Rooms</option>
+                            <option value="4">4+ Rooms</option>
+                        </select>
+                        <select id="filterType" class="filter-select">
+                            <option value="">House Type</option>
+                            <option value="bedsitter">Bedsitter</option>
+                            <option value="apartment">Apartment</option>
+                            <option value="house">House</option>
+                            <option value="studio">Studio</option>
+                        </select>
+                        <select id="filterDistance" class="filter-select">
+                            <option value="">All Distances</option>
+                            <option value="1">Within 1km</option>
+                            <option value="3">Within 3km</option>
+                            <option value="5">Within 5km</option>
+                            <option value="10">Within 10km</option>
+                        </select>
+                        <button class="btn-search" onclick="applyFilters()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Listings Section -->
+        <section id="featuredSection" class="featured-section" style="display:none;">
+            <div class="container">
+                <h2>Featured Listings</h2>
+                <div id="featuredWrapper" class="swiper">
+                    <div class="swiper-wrapper"></div>
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-pagination"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="how-it-works-section">
+            <div class="container">
+                <h2 class="section-title">How It Works</h2>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <h3>Browse</h3>
+                        <p>Explore hundreds of rental properties in Kutus and surrounding areas</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <h3>Filter</h3>
+                        <p>Narrow down by location, price, rooms, and distance</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <h3>Connect</h3>
+                        <p>Contact landlords directly via phone or WhatsApp - no intermediaries</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">4</div>
+                        <h3>Move In</h3>
+                        <p>Finalize terms and move into your new home</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Listings -->
+        <section class="listings-section">
+            <div class="container">
+                <div id="listingsContainer" class="listings-grid">
+                    <!-- Listings will be inserted here -->
+                </div>
+                <div id="noListings" class="no-listings">
+                    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <h3>No listings found</h3>
+                    <p>Be the first to list your property!</p>
+                    <button class="btn-primary" onclick="checkAuthAndList()">List Your Property</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Choose Section -->
+        <section class="features-section">
+            <div class="container">
+                <h2 class="section-title">Why Choose Kutus Rentals?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                        </div>
+                        <h3 class="feature-title">Local Focus</h3>
+                        <p class="feature-text">All listings are in Kutus and surrounding areas. Find homes close to your work or school.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="feature-title">Direct Contact</h3>
+                        <p class="feature-text">Connect directly with landlords via phone or WhatsApp. No middlemen, no extra fees.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="feature-title">Verified Listings</h3>
+                        <p class="feature-text">All listings are reviewed by our team to ensure quality and accuracy.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Login/Register Page -->
+    <div id="loginPage" class="page">
+        <div class="container">
+            <div class="form-container">
+                <h2 class="form-title">Sign In / Register</h2>
+                <p class="form-subtitle">List your property or manage your listings</p>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="loginName" class="form-input" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" id="loginPhone" class="form-input" placeholder="0712345678" required>
+                    </div>
+                    <button type="submit" class="btn-primary btn-full">Continue</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page">
+        <div class="container">
+            <div class="dashboard-header">
+                <div>
+                    <h2 class="page-title">My Listings</h2>
+                    <p class="page-subtitle">Manage your properties</p>
+                </div>
+                <button class="btn-primary" onclick="showPage('addListing')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add New Listing
+                </button>
+            </div>
+            <div id="dashboardListings" class="listings-grid">
+                <!-- User listings will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Listing Page -->
+    <div id="addListingPage" class="page">
+        <div class="container">
+            <div class="form-container">
+                <h2 class="form-title" id="formTitle">Add New Listing</h2>
+                <form id="listingForm" onsubmit="handleSubmitListing(event)">
+                    <div class="form-group">
+                        <label class="form-label">Property Title</label>
+                        <input type="text" id="listingTitle" class="form-input" placeholder="e.g., Spacious 2-bedroom apartment" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Estate/Location</label>
+                        <input type="text" id="listingEstate" class="form-input" placeholder="e.g., Kutus Town" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Number of Rooms</label>
+                            <select id="listingRooms" class="form-input" required>
+                                <option value="">Select</option>
+                                <option value="1">1 Room</option>
+                                <option value="2">2 Rooms</option>
+                                <option value="3">3 Rooms</option>
+                                <option value="4">4 Rooms</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">House Type</label>
+                            <select id="listingType" class="form-input" required>
+                                <option value="">Select</option>
+                                <option value="bedsitter">Bedsitter</option>
+                                <option value="apartment">Apartment</option>
+                                <option value="house">House</option>
+                                <option value="studio">Studio</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Monthly Rent (KES)</label>
+                        <input type="number" id="listingRent" class="form-input" placeholder="10000" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" id="listingPhone" class="form-input" placeholder="0712345678" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">WhatsApp Number</label>
+                            <input type="tel" id="listingWhatsapp" class="form-input" placeholder="0712345678" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea id="listingDescription" class="form-textarea" rows="4" placeholder="Describe your property..." required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Latitude (Optional)</label>
+                            <input type="number" id="listingLatitude" class="form-input" placeholder="-0.5" step="0.0001">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Longitude (Optional)</label>
+                            <input type="number" id="listingLongitude" class="form-input" placeholder="37.5" step="0.0001">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Property Images (up to 5)</label>
+                        <input type="file" id="listingImages" class="form-input" multiple accept="image/*">
+                        <div id="imagePreviewContainer" class="image-preview-container"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="listingVerified">
+                            Mark as Verified Landlord
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="cancelListing()">Cancel</button>
+                        <button type="submit" class="btn-primary">Save Listing</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Listing Detail Modal -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Saved Listings Page -->
+    <div id="savedListingsPage" class="page">
+        <div class="container">
+            <h2 class="page-title">Saved Listings</h2>
+            <div id="noSavedListings" class="no-listings">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <h3>No saved listings yet</h3>
+                <p>Browse properties and click the heart icon to save!</p>
+                <button class="btn-primary" onclick="showPage('home')">Browse Listings</button>
+            </div>
+            <div id="savedListingsContainer" class="listings-grid"></div>
+        </div>
+    </div>
+
+    <!-- Map View Page -->
+    <div id="mapPage" class="page">
+        <div class="container">
+            <h2 class="page-title">Properties on Map</h2>
+            <div class="map-wrapper">
+                <div id="map" class="map-container"></div>
+                <div id="mapListings" class="map-listings-panel"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Contact Widget -->
+    <div id="floatingWidget" class="floating-widget">
+        <button class="widget-toggle" onclick="toggleFloatingWidget()">💬</button>
+        <div class="widget-content">
+            <button class="widget-whatsapp" onclick="openWhatsappWidget()">
+                <span>WhatsApp</span>
+            </button>
+            <button class="widget-call" onclick="openCallWidget()">
+                <span>Call</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand-section">
+                    <h3 class="footer-brand">Kutus<span class="footer-brand-accent">Rentals</span></h3>
+                    <p class="footer-description">Kirinyaga's leading rental marketplace, connecting renters with the best properties in Kutus and surrounding areas.</p>
+                    <div class="footer-contact">
+                        <div class="footer-contact-item">
+                            <span>📍 Kutus Town, Kirinyaga County</span>
+                        </div>
+                        <div class="footer-contact-item">
+                            <span>📞 0710604076</span>
+                        </div>
+                        <div class="footer-contact-item">
+                            <span>📧 wahomekmoses@gmail.com</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="secis">
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                        <li><a href="#">FAQs</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Property Types</h4>
+                    <ul>
+                        <li><a href="#">Apartments for Sale</a></li>
+                        <li><a href="#">Houses for Sale</a></li>
+                        <li><a href="#">Apartments for Rent</a></li>
+                        <li><a href="#">Houses for Rent</a></li>
+                        <li><a href="#">Land for Sale</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#">Property Advice</a></li>
+                        <li><a href="#">Mortgage Calculator</a></li>
+                        <li><a href="#">Property Valuation</a></li>
+                        <li><a href="#">Market Trends</a></li>
+                        <li><a href="#">Investment Guide</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Popular Locations</h4>
+                    <ul>
+                        <li><a href="#">kutus</a></li>
+                        <li><a href="#">kagio</a></li>
+                        <li><a href="#">kerugoya</a></li>
+                        <li><a href="#">mwea</a></li>
+                        <li><a href="#">kagumo</a></li>
+                    </ul>
+                </div>
+                </div>  
+                
+            </div>
+
+            <div class="footer-bottom">
+                <div class="social-links">
+                    <a href="#" class="social-icon">f</a>
+                    <a href="#" class="social-icon">𝕏</a>
+                    <a href="#" class="social-icon">📷</a>
+                    <a href="#" class="social-icon">in</a>
+                </div>
+                <p class="footer-copyright">&copy; 2026 Kutus Rentals. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
