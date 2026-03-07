@@ -1,0 +1,3 @@
+# backend dependencies and data
+/backend/node_modules
+/backend/db.json

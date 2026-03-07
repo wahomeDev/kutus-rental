@@ -17,8 +17,9 @@
 ## Installation
 
 1. **Extract files** to your desired location
-2. **No server required** - Open `index.html` directly in a web browser
-3. All data is stored locally using browser's localStorage
+2. A simple backend is now available in the `backend/` directory (Node/Express with a JSON file). You can either continue using the local‑only version by opening `index.html` directly in a browser or run the backend if you prefer the server‑side API.
+3. To start the backend, go into `backend` and run `npm install` then `npm run dev`. The frontend will still work with `localStorage` unless you modify `app.js` to call the new API.
+4. All data is stored locally using browser's localStorage unless you switch to the backend endpoints.
 
 ## Project Structure
 
