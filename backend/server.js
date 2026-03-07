@@ -24,60 +24,15 @@ async function initDb() {
 }
 initDb();
 
-// helpers
-function findUserByPhone(phone) {
-  return db.data.users.find(u => u.phone === phone);
-}
+// routers
+const usersRouter = require('./routes/users');
+const listingsRouter = require('./routes/listings');
 
-// routes
-// auth/create user
-app.post('/users', async (req, res) => {
-  const { name, phone } = req.body;
-  if (!name || !phone) {
-    return res.status(400).json({ error: 'name and phone required' });
-  }
-  const existing = findUserByPhone(phone);
-  if (existing) {
-    return res.status(409).json({ error: 'user already exists' });
-  }
-  const newUser = { id: nanoid(), name, phone };
-  db.data.users.push(newUser);
-  await db.write();
-  res.status(201).json(newUser);
-});
+// mount routers after db initialization
+app.use('/users', usersRouter(db));
+app.use('/listings', listingsRouter(db));
 
-app.get('/users', (req, res) => {
-  res.json(db.data.users);
-});
 
-// listings
-app.get('/listings', (req, res) => {
-  res.json(db.data.listings);
-});
-
-app.post('/listings', async (req, res) => {
-  const listing = req.body;
-  listing.id = nanoid();
-  db.data.listings.unshift(listing);
-  await db.write();
-  res.status(201).json(listing);
-});
-
-app.put('/listings/:id', async (req, res) => {
-  const { id } = req.params;
-  const index = db.data.listings.findIndex(l => l.id === id);
-  if (index === -1) return res.status(404).json({ error: 'not found' });
-  db.data.listings[index] = { ...db.data.listings[index], ...req.body };
-  await db.write();
-  res.json(db.data.listings[index]);
-});
-
-app.delete('/listings/:id', async (req, res) => {
-  const { id } = req.params;
-  db.data.listings = db.data.listings.filter(l => l.id !== id);
-  await db.write();
-  res.status(204).send();
-});
 
 // fallback
 app.use((req,res) => {
